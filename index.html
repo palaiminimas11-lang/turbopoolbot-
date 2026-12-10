@@ -1,0 +1,2328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Viewport meta ensures responsive scaling on mobile Telegram WebApps and browsers -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TurboPoolBot • Neon Arcade Mining</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS & NEON CASINO-ARCADE THEME VARIABLES
+       ===================================================================== */
+    :root {
+      --bg-base: #080514;
+      --bg-elevated: #140d2b;
+      --bg-card-soft: #1f1342;
+      --bg-input: #0d081e;
+      --border-subtle: rgba(155, 93, 229, 0.28);
+      --border-mint: rgba(0, 245, 212, 0.55);
+      --border-blue: rgba(59, 130, 246, 0.65);
+      --border-gold: rgba(255, 209, 102, 0.65);
+      --border-pink: rgba(255, 42, 133, 0.65);
+
+      --text-primary: #fdfbff;
+      --text-secondary: #b8a9dc;
+      --text-muted: #7c6ca6;
+
+      --mint: #00f5d4;
+      --mint-dim: rgba(0, 245, 212, 0.16);
+      --mint-glow: rgba(0, 245, 212, 0.42);
+
+      --blue: #3b82f6;
+      --blue-deep: #2563eb;
+      --blue-dim: rgba(59, 130, 246, 0.22);
+      --blue-glow: rgba(59, 130, 246, 0.45);
+
+      --pink: #ff2a85;
+      --pink-dim: rgba(255, 42, 133, 0.18);
+      --pink-glow: rgba(255, 42, 133, 0.45);
+
+      --purple: #9b5de5;
+      --purple-dim: rgba(155, 93, 229, 0.2);
+
+      --gold: #ffd166;
+      --gold-dim: rgba(255, 209, 102, 0.18);
+      --gold-glow: rgba(255, 209, 102, 0.42);
+
+      --rose: #ff4d6d;
+      --rose-dim: rgba(255, 77, 109, 0.18);
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-xl: 22px;
+      --radius-pill: 999px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       2. APP SHELL, NEON TOP BAR & BOTTOM NAVIGATION
+       ===================================================================== */
+    .app-shell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 468px;
+      height: 100dvh;
+      margin: 0 auto;
+      background:
+        radial-gradient(circle at 88% 4%, rgba(255, 42, 133, 0.17), transparent 44%),
+        radial-gradient(circle at 12% 10%, rgba(0, 245, 212, 0.15), transparent 46%),
+        radial-gradient(circle at 50% 65%, rgba(155, 93, 229, 0.15), transparent 55%),
+        var(--bg-base);
+      border-left: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 14px;
+      background: rgba(13, 8, 30, 0.94);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: 0 4px 24px rgba(155, 93, 229, 0.15);
+      z-index: 20;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, rgba(255, 42, 133, 0.3), rgba(0, 245, 212, 0.28));
+      border: 1px solid var(--border-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 0 18px var(--gold-glow);
+    }
+
+    .brand-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      background: linear-gradient(90deg, #ffffff 0%, var(--gold) 52%, var(--mint) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+    }
+
+    .top-pills-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    .pill-coin {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--gold-dim);
+      border: 1px solid var(--border-gold);
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .pill-hash {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--mint-dim);
+      border: 1px solid var(--border-mint);
+      color: var(--mint);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .pill-streak {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--pink-dim);
+      border: 1px solid var(--border-pink);
+      color: #ff7ab6;
+      font-size: 10px;
+      font-weight: 800;
+      box-shadow: 0 0 12px rgba(255, 42, 133, 0.25);
+    }
+
+    .wallet-quick-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, rgba(155, 93, 229, 0.24), rgba(59, 130, 246, 0.24));
+      border: 1px solid var(--border-blue);
+      color: var(--text-primary);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 0 14px rgba(59, 130, 246, 0.24);
+      transition: all 0.15s ease;
+    }
+
+    .wallet-quick-btn:hover {
+      border-color: var(--mint);
+      transform: translateY(-1px);
+    }
+
+    .wallet-quick-btn.connected {
+      border-color: var(--border-mint);
+      color: var(--mint);
+      background: rgba(0, 245, 212, 0.12);
+      box-shadow: 0 0 16px rgba(0, 245, 212, 0.25);
+    }
+
+    .main-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: none;
+    }
+
+    .main-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeSlideIn 0.22s ease;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card {
+      position: relative;
+      background: linear-gradient(165deg, rgba(25, 16, 54, 0.94), rgba(14, 9, 30, 0.96));
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: 0 10px 28px rgba(4, 2, 12, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .subtext {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .muted {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* =====================================================================
+       3. SHINY CASINO-ARCADE BUTTONS & INTERACTIVE CONTROLS
+       ===================================================================== */
+    .btn-mint {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 14px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #00f5d4 0%, #00bbf9 52%, #9b5de5 100%);
+      color: #060412;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      box-shadow: 0 0 24px var(--mint-glow), 0 8px 22px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-mint::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -75%;
+      width: 45%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      transform: rotate(22deg);
+      animation: buttonShimmer 3.2s infinite;
+    }
+
+    @keyframes buttonShimmer {
+      0%, 70% { left: -75%; }
+      100% { left: 135%; }
+    }
+
+    .btn-mint:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .btn-mint:active:not(:disabled) {
+      transform: scale(0.975);
+    }
+
+    .btn-blue {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 12px 15px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--pink) 0%, var(--purple) 52%, var(--blue) 100%);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 0 22px var(--pink-glow), 0 8px 20px rgba(0, 0, 0, 0.4);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-blue:hover:not(:disabled) {
+      filter: brightness(1.09);
+    }
+
+    .btn-blue:active:not(:disabled) {
+      transform: scale(0.975);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(31, 19, 66, 0.85);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--mint);
+      background: rgba(0, 245, 212, 0.12);
+      color: var(--mint);
+    }
+
+    .btn-ghost:disabled, .btn-blue:disabled, .btn-mint:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* =====================================================================
+       4. COIN SELECTOR STRIP (8 COINS)
+       ===================================================================== */
+    .coins-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .coin-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 8px 9px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .coin-tile:hover {
+      background: var(--bg-card-soft);
+      border-color: var(--purple);
+      color: var(--text-primary);
+    }
+
+    .coin-tile.active {
+      background: linear-gradient(155deg, rgba(255, 42, 133, 0.22), rgba(0, 245, 212, 0.18));
+      border-color: var(--gold);
+      color: var(--text-primary);
+      box-shadow: 0 0 16px rgba(255, 209, 102, 0.26);
+    }
+
+    .coin-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .coin-tile-sym {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .coin-tile-price {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .coin-tile.active .coin-tile-price {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    /* =====================================================================
+       5. CENTRAL JACKPOT TURBINE CORE & CELEBRATORY BURST
+       ===================================================================== */
+    .turbine-stage {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 10px;
+      margin: 6px 0 12px;
+      border-radius: var(--radius-lg);
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255, 42, 133, 0.18), rgba(0, 245, 212, 0.1) 42%, rgba(13, 8, 30, 0.94) 76%);
+      border: 1px solid rgba(255, 209, 102, 0.34);
+      box-shadow: inset 0 0 28px rgba(155, 93, 229, 0.22);
+    }
+
+    .turbine-stage.jackpot-flash {
+      animation: jackpotPulseGlow 0.7s ease;
+    }
+
+    @keyframes jackpotPulseGlow {
+      0% { box-shadow: 0 0 0 rgba(255, 209, 102, 0); }
+      45% { box-shadow: 0 0 36px rgba(255, 209, 102, 0.75), inset 0 0 32px rgba(0, 245, 212, 0.35); }
+      100% { box-shadow: inset 0 0 28px rgba(155, 93, 229, 0.22); }
+    }
+
+    .coin-burst-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .burst-particle {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      font-size: 16px;
+      font-weight: 800;
+      transform: translate(-50%, -50%);
+      animation: coinBurstFly 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes coinBurstFly {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.6);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(24deg);
+      }
+    }
+
+    .turbine-wrap {
+      position: relative;
+      width: 158px;
+      height: 158px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .turbine-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .rotor-spin {
+      transform-origin: 79px 79px;
+      animation: turbineSpin 11s linear infinite;
+    }
+
+    .rotor-spin.boosted {
+      animation-duration: 3.2s;
+    }
+
+    .rotor-spin.paused {
+      animation-play-state: paused;
+    }
+
+    .pulse-ring {
+      transform-origin: 79px 79px;
+      animation: pulseHalo 2.4s ease-out infinite;
+    }
+
+    .pulse-ring.paused {
+      animation: none;
+      opacity: 0.25;
+    }
+
+    @keyframes turbineSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulseHalo {
+      0% { transform: scale(0.92); opacity: 0.65; }
+      70% { transform: scale(1.07); opacity: 0.1; }
+      100% { transform: scale(1.07); opacity: 0; }
+    }
+
+    .turbine-core-hub {
+      position: relative;
+      z-index: 2;
+      width: 98px;
+      height: 98px;
+      border-radius: 50%;
+      background: radial-gradient(circle at top, #24144d, #100924);
+      border: 2px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 0 22px rgba(255, 209, 102, 0.28), inset 0 0 18px rgba(0, 245, 212, 0.16);
+    }
+
+    .unclaimed-label {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--mint);
+    }
+
+    .unclaimed-amount {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(0, 245, 212, 0.45);
+      margin-top: 2px;
+      padding: 0 4px;
+      word-break: break-all;
+    }
+
+    .unclaimed-usd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-top: 1px;
+    }
+
+    .session-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      font-size: 11.5px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .status-active {
+      background: var(--mint-dim);
+      color: var(--mint);
+      border: 1px solid var(--border-mint);
+    }
+
+    .status-paused {
+      background: var(--rose-dim);
+      color: var(--rose);
+      border: 1px solid rgba(255, 77, 109, 0.45);
+    }
+
+    .projections-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .proj-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 9px 11px;
+    }
+
+    .jump-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* =====================================================================
+       6. NEON SPEED SLIDER, MULTIPLIER BADGE & DURATION PLANS
+       ===================================================================== */
+    .slider-panel {
+      background: var(--bg-input);
+      border: 1px solid var(--border-blue);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      margin-bottom: 10px;
+      box-shadow: 0 0 22px rgba(59, 130, 246, 0.16);
+    }
+
+    .slider-top-readout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .slider-right-cluster {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mult-badge {
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, var(--blue), var(--gold));
+      color: #090516;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      box-shadow: 0 0 12px rgba(255, 209, 102, 0.45);
+    }
+
+    input[type="range"].blue-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 12px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, #3b82f6 0%, #9b5de5 50%, #ff2a85 82%, #ffd166 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].blue-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--blue);
+      box-shadow: 0 0 16px var(--blue-glow), 0 0 8px var(--gold-glow);
+      cursor: pointer;
+    }
+
+    input[type="range"].blue-range::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--blue);
+      box-shadow: 0 0 16px var(--blue-glow), 0 0 8px var(--gold-glow);
+      cursor: pointer;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .preset-pill {
+      padding: 6px 4px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+
+    .preset-pill:hover, .preset-pill.active {
+      border-color: var(--mint);
+      color: var(--mint);
+      background: var(--mint-dim);
+      box-shadow: 0 0 12px rgba(0, 245, 212, 0.22);
+    }
+
+    .duration-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .dur-card {
+      position: relative;
+      padding: 10px 8px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-subtle);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dur-card.selected {
+      background: linear-gradient(160deg, rgba(155, 93, 229, 0.24), rgba(59, 130, 246, 0.18));
+      border-color: var(--gold);
+      box-shadow: 0 0 16px rgba(255, 209, 102, 0.22);
+    }
+
+    .disc-tag {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      font-size: 9.5px;
+      font-weight: 800;
+    }
+
+    .disc-mint {
+      background: var(--mint-dim);
+      color: var(--mint);
+    }
+
+    .disc-gold {
+      background: var(--gold-dim);
+      color: var(--gold);
+    }
+
+    .pay-methods {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .pay-tile {
+      padding: 9px 7px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-subtle);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pay-tile.selected {
+      background: linear-gradient(160deg, rgba(255, 42, 133, 0.2), rgba(155, 93, 229, 0.22));
+      border-color: var(--pink);
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.26);
+    }
+
+    .quote-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 11px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .quote-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .rig-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 11px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      margin-top: 7px;
+      font-size: 11.5px;
+    }
+
+    /* =====================================================================
+       7. AD BONUSES & CREATOR REVENUE
+       ===================================================================== */
+    .revenue-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(255, 42, 133, 0.18), rgba(255, 209, 102, 0.16), rgba(0, 245, 212, 0.14));
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 0 20px rgba(255, 209, 102, 0.16);
+      margin-bottom: 10px;
+    }
+
+    .bonus-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
+      transition: border-color 0.15s ease;
+    }
+
+    .bonus-card:hover {
+      border-color: var(--pink);
+    }
+
+    .bonus-card:last-child {
+      margin-bottom: 0;
+    }
+
+    /* =====================================================================
+       8. WALLET, DEPOSIT, WITHDRAW & LOGS
+       ===================================================================== */
+    .providers-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .provider-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 11px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .provider-btn:hover {
+      border-color: var(--mint);
+      background: var(--bg-card-soft);
+      box-shadow: 0 0 12px rgba(0, 245, 212, 0.2);
+    }
+
+    .input-control, .select-control {
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .input-control:focus, .select-control:focus {
+      border-color: var(--mint);
+    }
+
+    .log-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      font-size: 11px;
+      margin-top: 6px;
+    }
+
+    /* =====================================================================
+       9. BOTTOM TAB BAR, MODALS & TOAST
+       ===================================================================== */
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+      background: rgba(13, 8, 30, 0.97);
+      border-top: 1px solid var(--border-subtle);
+      box-shadow: 0 -6px 24px rgba(155, 93, 229, 0.18);
+      z-index: 20;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .nav-item.active {
+      color: var(--gold);
+      background: linear-gradient(180deg, rgba(255, 42, 133, 0.18), rgba(0, 245, 212, 0.12));
+      box-shadow: inset 0 0 12px rgba(255, 209, 102, 0.18);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 3, 14, 0.86);
+      backdrop-filter: blur(7px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: linear-gradient(165deg, #1b103b, #0e0821);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72), 0 0 28px rgba(255, 42, 133, 0.25);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-input);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      margin: 10px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--pink), var(--gold), var(--mint));
+      transition: width 0.25s linear;
+    }
+
+    .toast-box {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      width: calc(100% - 32px);
+      max-width: 390px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #24124d, #130b29);
+      border: 1px solid var(--gold);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 20px rgba(255, 209, 102, 0.3);
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="toast-box" role="status" aria-live="polite"></div>
+
+    <!-- 1. TOP BAR -->
+    <header class="top-bar">
+      <div class="brand-left">
+        <div class="brand-mark">🎰</div>
+        <div>
+          <div class="brand-title">TurboPoolBot</div>
+          <div class="top-pills-row">
+            <span id="top-coin-pill" class="pill-coin mono">₿ BTC</span>
+            <span id="top-hash-pill" class="pill-hash mono">100 KH/s</span>
+            <span id="top-streak-pill" class="pill-streak mono">🔥 x0</span>
+          </div>
+        </div>
+      </div>
+      <button id="top-wallet-btn" class="wallet-quick-btn" onclick="openWalletModal()">
+        <span>🔗</span>
+        <span id="top-wallet-label">Connect</span>
+      </button>
+    </header>
+
+    <!-- MAIN SCROLLABLE CONTENT -->
+    <main class="main-scroll">
+      <!-- =================================================================
+           TAB 1: MINE
+           ================================================================= -->
+      <section id="view-mine" class="tab-panel">
+        <!-- 8-Coin Selector Strip -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🪙 Select Mining Coin</span>
+            <span id="selected-coin-rate" class="mono" style="font-size: 11px; color: var(--mint);">100 KH/s ≈ $0.0100/hr</span>
+          </div>
+          <div id="coin-strip" class="coins-grid"></div>
+        </div>
+
+        <!-- Central Mining Turbine Core -->
+        <div class="card">
+          <div class="card-header" style="margin-bottom: 4px;">
+            <div>
+              <div class="muted">Confirmed <span id="mine-coin-name">Bitcoin</span> Balance</div>
+              <div id="mine-confirmed-balance" class="mono" style="font-size: 18px; font-weight: 800; color: #ffffff;">0.00000000 BTC</div>
+            </div>
+            <div style="text-align: right;">
+              <div class="muted">USD Value</div>
+              <div id="mine-confirmed-usd" class="mono" style="font-size: 13px; font-weight: 800; color: var(--gold);">$0.0000</div>
+            </div>
+          </div>
+
+          <!-- Animated Turbine Ring + Unclaimed Counter -->
+          <div id="turbine-stage" class="turbine-stage">
+            <div id="coin-burst-layer" class="coin-burst-layer"></div>
+            <div class="turbine-wrap" onclick="claimAndReactivate()" title="Tap to Claim & Reactivate">
+              <svg id="turbine-svg" class="turbine-svg" viewBox="0 0 158 158" fill="none">
+                <circle id="turbine-pulse" class="pulse-ring" cx="79" cy="79" r="72" stroke="#ffd166" stroke-width="1.6" stroke-dasharray="6 6" />
+                <circle cx="79" cy="79" r="64" stroke="rgba(255, 42, 133, 0.45)" stroke-width="2" />
+                <g id="turbine-rotor" class="rotor-spin">
+                  <circle cx="79" cy="79" r="56" stroke="#00f5d4" stroke-width="2.5" stroke-dasharray="22 12" />
+                  <line x1="79" y1="16" x2="79" y2="32" stroke="#00f5d4" stroke-width="3" stroke-linecap="round" />
+                  <line x1="79" y1="126" x2="79" y2="142" stroke="#ffd166" stroke-width="3" stroke-linecap="round" />
+                  <line x1="16" y1="79" x2="32" y2="79" stroke="#ff2a85" stroke-width="3" stroke-linecap="round" />
+                  <line x1="126" y1="79" x2="142" y2="79" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" />
+                  <circle cx="79" cy="18" r="3.8" fill="#ffd166" />
+                  <circle cx="140" cy="79" r="3.8" fill="#ff2a85" />
+                </g>
+              </svg>
+
+              <div class="turbine-core-hub">
+                <div class="unclaimed-label">Jackpot Pool</div>
+                <div id="turbine-unclaimed" class="unclaimed-amount">0.00000000</div>
+                <div id="turbine-unclaimed-usd" class="unclaimed-usd">+$0.0000</div>
+              </div>
+            </div>
+
+            <!-- 3-Hour Session Countdown & Status -->
+            <div class="session-row">
+              <div style="display: flex; align-items: center; gap: 7px;">
+                <span id="session-status-badge" class="status-badge status-active">● ACTIVE</span>
+                <span class="subtext">3h Cycle</span>
+              </div>
+              <span id="session-countdown" class="mono" style="font-weight: 800; color: var(--mint);">02:59:59</span>
+            </div>
+          </div>
+
+          <!-- Hourly & Daily Projections -->
+          <div class="projections-grid">
+            <div class="proj-box">
+              <div class="muted">Hourly Projection</div>
+              <div id="proj-hourly-coin" class="mono" style="font-size: 11.5px; font-weight: 800; color: var(--mint); margin-top: 2px;">0.00000011 BTC/h</div>
+              <div id="proj-hourly-usd" class="mono" style="font-size: 10.5px; color: var(--gold);">≈ $0.0100 / hr</div>
+            </div>
+            <div class="proj-box">
+              <div class="muted">Daily Projection (24h)</div>
+              <div id="proj-daily-coin" class="mono" style="font-size: 11.5px; font-weight: 800; color: #ffffff; margin-top: 2px;">0.00000253 BTC/d</div>
+              <div id="proj-daily-usd" class="mono" style="font-size: 10.5px; color: var(--text-secondary);">≈ $0.2400 / day</div>
+            </div>
+          </div>
+
+          <!-- Primary Claim & Reactivate Button -->
+          <button id="claim-btn" class="btn-mint" onclick="claimAndReactivate()">
+            <span>🎰</span>
+            <span>Claim &amp; Reactivate</span>
+          </button>
+
+          <!-- Quick Jump Buttons to Shop & Bonuses -->
+          <div class="jump-row">
+            <button class="btn-ghost" onclick="switchTab('shop')">
+              <span>🛒</span>
+              <span>Speed Shop</span>
+            </button>
+            <button class="btn-ghost" onclick="switchTab('bonuses')">
+              <span>🎬</span>
+              <span>Ad Bonuses</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 2: SHOP (CUSTOM POOL MINER CONFIGURATOR)
+           ================================================================= -->
+      <section id="view-shop" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🛒 Custom Pool Miner Configurator</span>
+            <span id="shop-active-hash" class="mono" style="font-size: 11px; color: var(--mint);">Active: 100 KH/s</span>
+          </div>
+          <p class="subtext" style="margin-bottom: 10px;">
+            Slide left for a lower price and modest boost, or slide right for higher speed and much larger rewards.
+          </p>
+
+          <!-- Interactive Blue Speed Slider (100 KH/s to 250 MH/s = 250,000 KH/s) -->
+          <div class="slider-panel">
+            <div class="slider-top-readout">
+              <span class="muted">SPEED SLIDER</span>
+              <div class="slider-right-cluster">
+                <span id="slider-mult-badge" class="mult-badge">1.0x PAYOUT</span>
+                <span id="slider-speed-label" class="mono" style="font-size: 14.5px; font-weight: 800; color: var(--gold);">+100 KH/s</span>
+              </div>
+            </div>
+            <input
+              id="speed-slider"
+              type="range"
+              min="0"
+              max="1000"
+              value="0"
+              class="blue-range"
+              oninput="onSpeedSliderChange()"
+            />
+            <div style="display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted); margin-top: 6px;" class="mono">
+              <span>100 KH/s (Low Price)</span>
+              <span>250 MH/s (Max Power)</span>
+            </div>
+
+            <!-- Quick Preset Pills -->
+            <div class="preset-row">
+              <button class="preset-pill active" data-kh="100" onclick="applySpeedPreset(100)">100 KH/s</button>
+              <button class="preset-pill" data-kh="2500" onclick="applySpeedPreset(2500)">2.5 MH/s</button>
+              <button class="preset-pill" data-kh="10000" onclick="applySpeedPreset(10000)">10 MH/s</button>
+              <button class="preset-pill" data-kh="50000" onclick="applySpeedPreset(50000)">50 MH/s</button>
+            </div>
+          </div>
+
+          <!-- Duration Plan Selector -->
+          <div class="muted" style="margin-bottom: 6px; font-weight: 700;">CONTRACT DURATION</div>
+          <div class="duration-cards" style="margin-bottom: 12px;">
+            <div id="dur-tile-3" class="dur-card selected" onclick="selectDuration(3)">
+              <div style="font-size: 12.5px; font-weight: 800;">3 Months</div>
+              <div class="muted">90 Days</div>
+              <span class="disc-tag" style="background: var(--bg-card-soft); color: var(--text-secondary);">Standard</span>
+            </div>
+            <div id="dur-tile-6" class="dur-card" onclick="selectDuration(6)">
+              <div style="font-size: 12.5px; font-weight: 800;">6 Months</div>
+              <div class="muted">180 Days</div>
+              <span class="disc-tag disc-mint">-15% OFF</span>
+            </div>
+            <div id="dur-tile-12" class="dur-card" onclick="selectDuration(12)">
+              <div style="font-size: 12.5px; font-weight: 800;">12 Months</div>
+              <div class="muted">365 Days</div>
+              <span class="disc-tag disc-gold">-30% BEST</span>
+            </div>
+          </div>
+
+          <!-- Payment Method Selector -->
+          <div class="muted" style="margin-bottom: 6px; font-weight: 700;">PAYMENT METHOD</div>
+          <div class="pay-methods">
+            <div id="pay-tile-wallet" class="pay-tile selected" onclick="selectPayment('wallet')">
+              <div style="font-size: 12px; font-weight: 800;">💎 Wallet</div>
+              <div class="muted">TON / Web3</div>
+            </div>
+            <div id="pay-tile-balance" class="pay-tile" onclick="selectPayment('balance')">
+              <div style="font-size: 12px; font-weight: 800;">💰 Balance</div>
+              <div class="muted">In-App USD</div>
+            </div>
+            <div id="pay-tile-stars" class="pay-tile" onclick="selectPayment('stars')">
+              <div style="font-size: 12px; font-weight: 800;">⭐ Stars</div>
+              <div class="muted">TG Stars</div>
+            </div>
+          </div>
+
+          <!-- Calculated Quote Summary -->
+          <div class="quote-box">
+            <div class="quote-line">
+              <span class="subtext">Added Hashrate</span>
+              <span id="quote-added-kh" class="mono" style="font-weight: 800; color: var(--blue);">+100 KH/s</span>
+            </div>
+            <div class="quote-line">
+              <span class="subtext">Estimated New Hourly Yield</span>
+              <span id="quote-new-hourly" class="mono" style="font-weight: 800; color: var(--mint);">$0.0200 / hr</span>
+            </div>
+            <div class="quote-line">
+              <span class="subtext">Estimated Monthly Payout</span>
+              <span id="quote-monthly-usd" class="mono" style="font-weight: 700; color: var(--gold);">$14.40 / mo</span>
+            </div>
+            <div class="quote-line" style="padding-top: 6px; border-top: 1px solid var(--border-subtle);">
+              <span style="font-weight: 800;">Total Plan Price</span>
+              <span id="quote-total-price" class="mono" style="font-size: 14px; font-weight: 800; color: #ffffff;">$3.00</span>
+            </div>
+          </div>
+
+          <button id="purchase-rig-btn" class="btn-blue" onclick="purchaseMinerRig()">
+            <span>🚀</span>
+            <span id="purchase-rig-label">Purchase Rig • $3.00</span>
+          </button>
+        </div>
+
+        <!-- Owned Rigs / Active Contracts List -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🖥️ Active Mining Contracts</span>
+            <span id="owned-rigs-count" class="mono muted">0 rigs</span>
+          </div>
+          <div id="owned-rigs-list">
+            <div class="muted">Starter Rig (100 KH/s) active. Configure a custom rig above to boost speed.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 3: BONUSES (AD BONUSES & REVENUE LOOP)
+           ================================================================= -->
+      <section id="view-bonuses" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🎬 Ad Bonuses &amp; Revenue Loop</span>
+            <span id="active-bonus-pill" class="pill-hash mono">1.0x Base</span>
+          </div>
+
+          <!-- App Ad Revenue Generated Counter -->
+          <div class="revenue-banner">
+            <div>
+              <div style="font-size: 10.5px; font-weight: 800; color: var(--mint); text-transform: uppercase;">App Ad Revenue Generated</div>
+              <div id="ad-revenue-total" class="mono" style="font-size: 18px; font-weight: 800; color: #ffffff; margin-top: 2px;">$0.000</div>
+              <div id="ad-views-counter" class="muted mono">0 completed ads (+$0.015 / ad)</div>
+            </div>
+            <div style="text-align: right;">
+              <div class="muted">Active Surge</div>
+              <div id="surge-timer-label" class="mono" style="font-size: 13px; font-weight: 800; color: var(--gold);">None</div>
+            </div>
+          </div>
+
+          <!-- Bonus Card 1: 2x Speed Surge for 1h -->
+          <div class="bonus-card">
+            <div>
+              <div style="font-size: 13px; font-weight: 800;">⚡ 2x Speed Surge (1h)</div>
+              <div class="subtext">Doubles total hashrate payout for 60 minutes</div>
+            </div>
+            <button class="btn-mint" style="width: auto; padding: 9px 13px; font-size: 11.5px;" onclick="startRewardedAd('surge2x')">
+              Watch Ad
+            </button>
+          </div>
+
+          <!-- Bonus Card 2: Bonus Pool Chips / Hash Boost -->
+          <div class="bonus-card">
+            <div>
+              <div style="font-size: 13px; font-weight: 800;">💎 Bonus Hash Boost (+250 KH/s)</div>
+              <div class="subtext">Adds +250 KH/s bonus power for 2 hours</div>
+            </div>
+            <button class="btn-blue" style="width: auto; padding: 9px 13px; font-size: 11.5px;" onclick="startRewardedAd('hash250')">
+              Watch Ad
+            </button>
+          </div>
+
+          <!-- Bonus Card 3: Session Time Refill -->
+          <div class="bonus-card">
+            <div>
+              <div style="font-size: 13px; font-weight: 800;">⏱️ Session Time Refill (+90m)</div>
+              <div class="subtext">Adds 90 minutes to your 3-hour mining cycle</div>
+            </div>
+            <button class="btn-ghost" style="padding: 9px 13px; font-size: 11.5px;" onclick="startRewardedAd('refill90')">
+              Watch Ad
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 4: WALLET (CONNECT, DEPOSIT, WITHDRAW & LOGS)
+           ================================================================= -->
+      <section id="view-wallet" class="tab-panel hidden">
+        <!-- Wallet Connection Card -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">💼 Wallet Connection</span>
+            <span id="wallet-conn-badge" class="status-badge status-paused">DISCONNECTED</span>
+          </div>
+          <div id="wallet-detail-box" style="background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 10px 12px; margin-bottom: 10px;">
+            <div style="font-size: 12px; font-weight: 700;">No wallet linked</div>
+            <div class="muted">Select Telegram Wallet, Tonkeeper, MyTonWallet, or MetaMask below.</div>
+          </div>
+          <div class="providers-grid">
+            <button class="provider-btn" onclick="connectWallet('Telegram Wallet')">💎 Telegram Wallet</button>
+            <button class="provider-btn" onclick="connectWallet('Tonkeeper')">🔷 Tonkeeper</button>
+            <button class="provider-btn" onclick="connectWallet('MyTonWallet')">🌐 MyTonWallet</button>
+            <button class="provider-btn" onclick="connectWallet('MetaMask')">🦊 MetaMask</button>
+          </div>
+          <button id="disconnect-wallet-btn" class="btn-ghost hidden" style="width: 100%; margin-top: 8px;" onclick="disconnectWallet()">
+            Disconnect Wallet
+          </button>
+        </div>
+
+        <!-- Add Crypto (Deposit) Card -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📥 Add Crypto (Deposit)</span>
+            <span class="muted">Instant Credit</span>
+          </div>
+          <div style="display: grid; grid-template-columns: 105px 1fr; gap: 8px; margin-bottom: 8px;">
+            <select id="deposit-coin-select" class="select-control mono">
+              <option value="TON">TON</option>
+              <option value="USDT">USDT</option>
+              <option value="BTC">BTC</option>
+              <option value="ETH">ETH</option>
+              <option value="SOL">SOL</option>
+              <option value="DOGE">DOGE</option>
+              <option value="TRX">TRX</option>
+              <option value="BNB">BNB</option>
+            </select>
+            <input id="deposit-amount-input" type="number" step="any" min="0" class="input-control mono" placeholder="Amount to add" />
+          </div>
+          <button class="btn-blue" onclick="handleDeposit()">Add Crypto to Balance</button>
+        </div>
+
+        <!-- Withdraw Card -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📤 Withdraw <span id="withdraw-coin-sym">BTC</span></span>
+            <span class="mono" style="font-size: 11px; color: var(--gold);">Min: $5.00 USD</span>
+          </div>
+          <div class="quote-box" style="margin-bottom: 8px;">
+            <div class="quote-line">
+              <span class="subtext">Available Balance</span>
+              <span id="withdraw-avail-bal" class="mono" style="font-weight: 800; color: var(--mint);">0.00000000 BTC</span>
+            </div>
+            <div class="quote-line">
+              <span class="subtext">Network Fee</span>
+              <span class="mono" style="color: var(--text-secondary);">0.00% (TurboPool)</span>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+            <input id="withdraw-amount-input" type="number" step="any" min="0" class="input-control mono" placeholder="Amount to withdraw" />
+            <button class="btn-ghost" onclick="fillMaxWithdraw()">MAX</button>
+          </div>
+          <button class="btn-mint" onclick="handleWithdraw()">Withdraw Funds</button>
+        </div>
+
+        <!-- Transaction & Payout History Log -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📜 Transaction &amp; Payout Log</span>
+            <span id="tx-count-badge" class="mono muted">0 entries</span>
+          </div>
+          <div id="tx-log-list">
+            <div class="muted">No transactions recorded yet.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 2. FOUR BOTTOM NAVIGATION TABS -->
+    <nav class="bottom-nav" aria-label="Primary Navigation">
+      <button id="nav-mine" class="nav-item active" onclick="switchTab('mine')">
+        <span style="font-size: 16px;">⛏️</span>
+        <span>Mine</span>
+      </button>
+      <button id="nav-shop" class="nav-item" onclick="switchTab('shop')">
+        <span style="font-size: 16px;">🛒</span>
+        <span>Shop</span>
+      </button>
+      <button id="nav-bonuses" class="nav-item" onclick="switchTab('bonuses')">
+        <span style="font-size: 16px;">🎬</span>
+        <span>Bonuses</span>
+      </button>
+      <button id="nav-wallet" class="nav-item" onclick="switchTab('wallet')">
+        <span style="font-size: 16px;">💼</span>
+        <span>Wallet</span>
+      </button>
+    </nav>
+
+    <!-- QUICK WALLET MODAL -->
+    <div id="wallet-modal" class="modal-overlay hidden" onclick="if(event.target.id==='wallet-modal') closeWalletModal()">
+      <div class="modal-card">
+        <div class="card-header">
+          <span class="card-title">🔗 Connect Wallet</span>
+          <button class="btn-ghost" style="padding: 4px 9px;" onclick="closeWalletModal()">✕</button>
+        </div>
+        <p class="subtext" style="margin-bottom: 10px;">
+          Choose a wallet provider to connect. Never enter seed phrases or private keys.
+        </p>
+        <div class="providers-grid">
+          <button class="provider-btn" onclick="connectWallet('Telegram Wallet')">?? Telegram Wallet</button>
+          <button class="provider-btn" onclick="connectWallet('Tonkeeper')">🔷 Tonkeeper</button>
+          <button class="provider-btn" onclick="connectWallet('MyTonWallet')">🌐 MyTonWallet</button>
+          <button class="provider-btn" onclick="connectWallet('MetaMask')">🦊 MetaMask</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- REWARDED AD PROGRESS MODAL -->
+    <div id="ad-modal" class="modal-overlay hidden">
+      <div class="modal-card" style="text-align: center;">
+        <div style="font-size: 10.5px; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 0.08em;">
+          Rewarded Partner Ad
+        </div>
+        <div id="ad-modal-title" style="font-size: 15px; font-weight: 800; margin-top: 6px;">2x Speed Surge (1h)</div>
+        <div id="ad-modal-desc" class="subtext" style="margin-top: 4px;">Watching sponsor spot to unlock bonus...</div>
+
+        <div class="progress-track">
+          <div id="ad-progress-bar" class="progress-fill"></div>
+        </div>
+        <div id="ad-progress-text" class="mono" style="font-size: 12px; color: var(--mint); margin-bottom: 12px;">0% • 5s remaining</div>
+
+        <button id="ad-claim-reward-btn" class="btn-mint hidden" onclick="claimAdBonusReward()">
+          <span>🎁</span>
+          <span>Claim Bonus (+$0.015 Ad Rev)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       A. CONSTANTS, COIN CATALOG & LOCALSTORAGE PERSISTENCE
+       ===================================================================== */
+    const STORAGE_KEY = 'turbopoolbot_neon_v2';
+    const BASE_RIG_KH = 100;              // Starter rig = 100 KH/s (~$0.0100 USD/hour)
+    const BASE_HOURLY_USD_PER_100KH = 0.01;
+    const SESSION_CYCLE_SECONDS = 3 * 3600; // 3 hours
+    const MIN_WITHDRAW_USD = 5.00;
+    const AD_REVENUE_PER_VIEW = 0.015;
+
+    const COINS = {
+      BTC:  { symbol: 'BTC',  name: 'Bitcoin',  icon: '₿',  priceUsd: 95000, decimals: 8 },
+      ETH:  { symbol: 'ETH',  name: 'Ethereum', icon: 'Ξ',  priceUsd: 3400,  decimals: 7 },
+      SOL:  { symbol: 'SOL',  name: 'Solana',   icon: '◎',  priceUsd: 210,   decimals: 6 },
+      TON:  { symbol: 'TON',  name: 'Toncoin',  icon: '💎', priceUsd: 6.20,  decimals: 5 },
+      DOGE: { symbol: 'DOGE', name: 'Dogecoin', icon: 'Ð',  priceUsd: 0.38,  decimals: 4 },
+      TRX:  { symbol: 'TRX',  name: 'TRON',     icon: '◈',  priceUsd: 0.25,  decimals: 4 },
+      BNB:  { symbol: 'BNB',  name: 'BNB',      icon: '❖',  priceUsd: 680,   decimals: 6 },
+      USDT: { symbol: 'USDT', name: 'Tether',   icon: '₮',  priceUsd: 1.00,  decimals: 4 }
+    };
+
+    const MOCK_ADDRESSES = {
+      'Telegram Wallet': 'UQB7xK9mP2vL8nQ4rT6wY1zC5fH3jD9kLp0',
+      'Tonkeeper': 'EQDk8vR4mT2pL9wQ1zX7cB5nH3jF6gY2mP8',
+      'MyTonWallet': 'UQAm5zR8tY2wQ4pL6nB9vC1xZ7kJ3hG5fD2',
+      'MetaMask': '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb'
+    };
+
+    function createDefaultState() {
+      return {
+        selectedCoin: 'BTC',
+        claimStreak: 0,
+        balances: {
+          BTC: 0,
+          ETH: 0,
+          SOL: 0,
+          TON: 0,
+          DOGE: 0,
+          TRX: 0,
+          BNB: 0,
+          USDT: 0
+        },
+        pending: {
+          BTC: 0, ETH: 0, SOL: 0, TON: 0, DOGE: 0, TRX: 0, BNB: 0, USDT: 0
+        },
+        purchasedKh: 0,
+        ownedRigs: [],
+        sessionSecondsLeft: SESSION_CYCLE_SECONDS,
+        // Temporary Ad Bonuses
+        surgeMultiplier: 1.0,
+        surgeSecondsLeft: 0,
+        adBonusKh: 0,
+        adBonusKhSecondsLeft: 0,
+        // Ad Revenue Stats
+        adRevenueUsd: 0,
+        completedAdsCount: 0,
+        // Shop Config
+        sliderAddedKh: 100,
+        durationMonths: 3,
+        paymentMethod: 'wallet',
+        // Wallet & Logs
+        wallet: {
+          connected: false,
+          provider: '',
+          address: ''
+        },
+        logs: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          claimStreak: Number(parsed.claimStreak) || 0,
+          balances: { ...def.balances, ...(parsed.balances || {}) },
+          pending: { ...def.pending, ...(parsed.pending || {}) },
+          wallet: { ...def.wallet, ...(parsed.wallet || {}) },
+          ownedRigs: Array.isArray(parsed.ownedRigs) ? parsed.ownedRigs : [],
+          logs: Array.isArray(parsed.logs) ? parsed.logs : []
+        };
+      } catch (err) {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        // Ignore storage quota errors in restricted webviews
+      }
+    }
+
+    /* =====================================================================
+       B. MINING MATH, FORMATTING & TOASTS
+       ===================================================================== */
+    function getTotalActiveKh() {
+      const effectiveKh = BASE_RIG_KH + state.purchasedKh + state.adBonusKh;
+      return effectiveKh * state.surgeMultiplier;
+    }
+
+    // 100 KH/s earns ~$0.0100 USD/hour across all coins
+    function getHourlyUsdRate() {
+      return (getTotalActiveKh() / BASE_RIG_KH) * BASE_HOURLY_USD_PER_100KH;
+    }
+
+    function getCoinPerSecond(symbol) {
+      const coin = COINS[symbol] || COINS.BTC;
+      return (getHourlyUsdRate() / 3600) / coin.priceUsd;
+    }
+
+    function formatHashrate(kh) {
+      if (kh >= 1000) {
+        const mhs = kh / 1000;
+        return `${Number.isInteger(mhs) ? mhs.toFixed(0) : mhs.toFixed(2)} MH/s`;
+      }
+      return `${Math.round(kh)} KH/s`;
+    }
+
+    function formatCoin(amount, symbol) {
+      const coin = COINS[symbol] || COINS.BTC;
+      return Number(amount || 0).toFixed(coin.decimals);
+    }
+
+    function formatTimer(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const h = String(Math.floor(s / 3600)).padStart(2, '0');
+      const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+      const r = String(s % 60).padStart(2, '0');
+      return `${h}:${m}:${r}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimeout);
+      window._toastTimeout = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function addLog(type, detail) {
+      const now = new Date();
+      const timeStr = now.toTimeString().slice(0, 5);
+      state.logs.unshift({
+        id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        type,
+        detail,
+        time: timeStr
+      });
+      if (state.logs.length > 25) state.logs.length = 25;
+      saveState();
+    }
+
+    /* =====================================================================
+       C. TAB NAVIGATION & COIN SELECTION
+       ===================================================================== */
+    function switchTab(tabName) {
+      const tabs = ['mine', 'shop', 'bonuses', 'wallet'];
+      tabs.forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
+        document.getElementById(`nav-${t}`).classList.toggle('active', t === tabName);
+      });
+      renderUI();
+    }
+
+    function selectCoin(symbol) {
+      if (!COINS[symbol]) return;
+      state.selectedCoin = symbol;
+      saveState();
+      renderUI();
+      showToast(`Mining ${COINS[symbol].name} (${symbol})`);
+    }
+
+    function triggerCoinBurst(symbol) {
+      const layer = document.getElementById('coin-burst-layer');
+      const stage = document.getElementById('turbine-stage');
+      if (!layer || !stage) return;
+
+      stage.classList.remove('jackpot-flash');
+      void stage.offsetWidth;
+      stage.classList.add('jackpot-flash');
+
+      const coinIcon = (COINS[symbol] && COINS[symbol].icon) || '🪙';
+      const tokens = ['🎰', '✨', '💎', coinIcon, '🔥', '🪙', '⚡', '💰'];
+      tokens.forEach((glyph, idx) => {
+        const angle = (idx / tokens.length) * Math.PI * 2;
+        const dist = 54 + (idx % 2) * 18;
+        const dx = `${Math.round(Math.cos(angle) * dist)}px`;
+        const dy = `${Math.round(Math.sin(angle) * dist)}px`;
+
+        const span = document.createElement('span');
+        span.className = 'burst-particle';
+        span.textContent = glyph;
+        span.style.setProperty('--dx', dx);
+        span.style.setProperty('--dy', dy);
+        layer.appendChild(span);
+
+        setTimeout(() => span.remove(), 900);
+      });
+    }
+
+    function claimAndReactivate() {
+      const sym = state.selectedCoin;
+      const pendingAmt = state.pending[sym] || 0;
+      const wasPaused = state.sessionSecondsLeft <= 0;
+
+      if (pendingAmt > 0) {
+        state.balances[sym] = (state.balances[sym] || 0) + pendingAmt;
+        state.pending[sym] = 0;
+      }
+      state.claimStreak = (Number(state.claimStreak) || 0) + 1;
+      state.sessionSecondsLeft = SESSION_CYCLE_SECONDS;
+      triggerCoinBurst(sym);
+      saveState();
+      renderUI();
+
+      if (pendingAmt > 0) {
+        addLog('Claim', `+${formatCoin(pendingAmt, sym)} ${sym} claimed • Streak x${state.claimStreak}`);
+        showToast(`🎰 Claimed +${formatCoin(pendingAmt, sym)} ${sym}! Streak x${state.claimStreak}`);
+      } else if (wasPaused) {
+        showToast(`🔥 Cycle reactivated! Streak x${state.claimStreak}`);
+      } else {
+        showToast(`✨ Cycle refreshed! Streak x${state.claimStreak}`);
+      }
+    }
+
+    /* =====================================================================
+       D. SHOP SLIDER, DURATION & PAYMENT QUOTE ENGINE
+       ===================================================================== */
+    // Maps slider [0..1000] smoothly to added KH/s [100 .. 250,000] (250 MH/s)
+    function sliderValToKh(val) {
+      const ratio = Math.max(0, Math.min(1, Number(val) / 1000));
+      const kh = 100 * Math.pow(2500, ratio);
+      if (kh < 1000) return Math.round(kh / 50) * 50 || 100;
+      if (kh < 20000) return Math.round(kh / 250) * 250;
+      return Math.round(kh / 1000) * 1000;
+    }
+
+    function khToSliderVal(kh) {
+      const clamped = Math.max(100, Math.min(250000, kh));
+      const ratio = Math.log(clamped / 100) / Math.log(2500);
+      return Math.round(ratio * 1000);
+    }
+
+    function computeShopQuote() {
+      const addedKh = state.sliderAddedKh;
+      const months = state.durationMonths;
+      const discountMap = { 3: 1.0, 6: 0.85, 12: 0.70 };
+      const discountMult = discountMap[months] || 1.0;
+
+      // Left = lower price & smaller boost; Right = higher price & bigger boost
+      const perKhMonthly = 0.022 * Math.pow(addedKh / 100, -0.14);
+      const rawTotal = addedKh * perKhMonthly * (months / 3) * discountMult;
+      const totalUsd = Math.max(2.99, Number(rawTotal.toFixed(2)));
+
+      const currentHourlyUsd = getHourlyUsdRate();
+      const newTotalKh = (BASE_RIG_KH + state.purchasedKh + addedKh + state.adBonusKh) * state.surgeMultiplier;
+      const newHourlyUsd = (newTotalKh / BASE_RIG_KH) * BASE_HOURLY_USD_PER_100KH;
+      const monthlyPayoutUsd = newHourlyUsd * 24 * 30;
+      const starsCost = Math.ceil(totalUsd * 50);
+
+      return {
+        addedKh,
+        months,
+        totalUsd,
+        starsCost,
+        currentHourlyUsd,
+        newHourlyUsd,
+        monthlyPayoutUsd
+      };
+    }
+
+    function onSpeedSliderChange() {
+      const raw = document.getElementById('speed-slider').value;
+      state.sliderAddedKh = sliderValToKh(raw);
+      syncPresetHighlights(state.sliderAddedKh);
+      saveState();
+      renderShop();
+    }
+
+    function applySpeedPreset(kh) {
+      state.sliderAddedKh = kh;
+      document.getElementById('speed-slider').value = khToSliderVal(kh);
+      syncPresetHighlights(kh);
+      saveState();
+      renderShop();
+    }
+
+    function syncPresetHighlights(kh) {
+      document.querySelectorAll('.preset-pill').forEach(btn => {
+        const pKh = Number(btn.getAttribute('data-kh'));
+        btn.classList.toggle('active', pKh === kh);
+      });
+    }
+
+    function selectDuration(months) {
+      state.durationMonths = months;
+      [3, 6, 12].forEach(m => {
+        document.getElementById(`dur-tile-${m}`).classList.toggle('selected', m === months);
+      });
+      saveState();
+      renderShop();
+    }
+
+    function selectPayment(method) {
+      state.paymentMethod = method;
+      ['wallet', 'balance', 'stars'].forEach(m => {
+        document.getElementById(`pay-tile-${m}`).classList.toggle('selected', m === method);
+      });
+      saveState();
+      renderShop();
+    }
+
+    function getConfirmedPortfolioUsd() {
+      return Object.keys(COINS).reduce((sum, sym) => {
+        const confirmedCoins = Math.max(0, Number(state.balances[sym]) || 0);
+        return sum + confirmedCoins * COINS[sym].priceUsd;
+      }, 0);
+    }
+
+    function deductUsdFromBalances(usdAmount) {
+      if (usdAmount <= 0 || getConfirmedPortfolioUsd() + 1e-6 < usdAmount) {
+        return false;
+      }
+      let remainingUsd = usdAmount;
+      const order = ['USDT', state.selectedCoin, ...Object.keys(COINS)];
+      const seen = new Set();
+      for (const sym of order) {
+        if (seen.has(sym)) continue;
+        seen.add(sym);
+        if (remainingUsd <= 0) break;
+        const price = COINS[sym].priceUsd;
+        const availUsd = Math.max(0, Number(state.balances[sym]) || 0) * price;
+        if (availUsd <= 0) continue;
+        const takeUsd = Math.min(availUsd, remainingUsd);
+        state.balances[sym] = Math.max(0, (Number(state.balances[sym]) || 0) - takeUsd / price);
+        remainingUsd -= takeUsd;
+      }
+      return remainingUsd <= 0.0001;
+    }
+
+    function purchaseMinerRig() {
+      const q = computeShopQuote();
+
+      if (state.paymentMethod === 'wallet') {
+        if (!state.wallet.connected) {
+          openWalletModal();
+          showToast('Connect a wallet first to pay via Wallet.');
+          return;
+        }
+      } else if (state.paymentMethod === 'balance') {
+        const portUsd = getConfirmedPortfolioUsd();
+        if (q.totalUsd <= 0 || portUsd + 1e-6 < q.totalUsd) {
+          showToast(`Insufficient confirmed balance ($${portUsd.toFixed(2)} / $${q.totalUsd.toFixed(2)}).`);
+          return;
+        }
+        if (!deductUsdFromBalances(q.totalUsd)) {
+          showToast('Balance deduction failed. Please try again.');
+          return;
+        }
+      } else if (state.paymentMethod === 'stars') {
+        showToast(`Telegram Stars payment (${q.starsCost} ⭐) confirmed!`);
+      }
+
+      state.purchasedKh += q.addedKh;
+      const expiresAt = Date.now() + q.months * 30 * 24 * 3600 * 1000;
+      state.ownedRigs.unshift({
+        id: 'RIG-' + Math.floor(1000 + Math.random() * 9000),
+        kh: q.addedKh,
+        months: q.months,
+        priceUsd: q.totalUsd,
+        method: state.paymentMethod.toUpperCase(),
+        expiresAt
+      });
+
+      addLog('Shop Rig', `+${formatHashrate(q.addedKh)} (${q.months}M) for $${q.totalUsd.toFixed(2)}`);
+      saveState();
+      renderUI();
+      showToast(`Activated +${formatHashrate(q.addedKh)} rig!`);
+    }
+
+    /* =====================================================================
+       E. REWARDED AD BONUSES & APP AD REVENUE LOOP
+       ===================================================================== */
+    let activeAdKind = null;
+    let adCountdownTimer = null;
+
+    function startRewardedAd(kind) {
+      if (adCountdownTimer) clearInterval(adCountdownTimer);
+      activeAdKind = kind;
+
+      const meta = {
+        surge2x: {
+          title: '⚡ 2x Speed Surge (1h)',
+          desc: 'Doubles your total mining speed for 60 minutes.'
+        },
+        hash250: {
+          title: '💎 Bonus Hash Boost (+250 KH/s)',
+          desc: 'Adds +250 KH/s extra power for 2 hours.'
+        },
+        refill90: {
+          title: '⏱️ Session Time Refill (+90m)',
+          desc: 'Extends your active 3-hour mining timer by 90 minutes.'
+        }
+      }[kind];
+
+      document.getElementById('ad-modal-title').textContent = meta.title;
+      document.getElementById('ad-modal-desc').textContent = meta.desc;
+      document.getElementById('ad-claim-reward-btn').classList.add('hidden');
+      document.getElementById('ad-modal').classList.remove('hidden');
+
+      const durationSec = 5;
+      let elapsed = 0;
+
+      const updateAdProgress = () => {
+        const pct = Math.min(100, Math.round((elapsed / durationSec) * 100));
+        const rem = Math.max(0, durationSec - elapsed);
+        document.getElementById('ad-progress-bar').style.width = `${pct}%`;
+        if (elapsed < durationSec) {
+          document.getElementById('ad-progress-text').textContent = `${pct}% • ${rem}s remaining`;
+        } else {
+          clearInterval(adCountdownTimer);
+          adCountdownTimer = null;
+          document.getElementById('ad-progress-text').textContent = '100% • Reward Ready!';
+          document.getElementById('ad-claim-reward-btn').classList.remove('hidden');
+        }
+      };
+
+      updateAdProgress();
+      adCountdownTimer = setInterval(() => {
+        elapsed += 1;
+        updateAdProgress();
+      }, 1000);
+    }
+
+    function claimAdBonusReward() {
+      document.getElementById('ad-modal').classList.add('hidden');
+      state.adRevenueUsd = Number((state.adRevenueUsd + AD_REVENUE_PER_VIEW).toFixed(3));
+      state.completedAdsCount += 1;
+
+      if (activeAdKind === 'surge2x') {
+        state.surgeMultiplier = 2.0;
+        state.surgeSecondsLeft = Math.max(state.surgeSecondsLeft, 3600);
+        addLog('Ad Bonus', `2x Speed Surge (1h) • +$${AD_REVENUE_PER_VIEW.toFixed(3)} ad rev`);
+        showToast('2x Speed Surge active for 1 hour!');
+      } else if (activeAdKind === 'hash250') {
+        state.adBonusKh += 250;
+        state.adBonusKhSecondsLeft = Math.max(state.adBonusKhSecondsLeft, 7200);
+        addLog('Ad Bonus', `+250 KH/s Boost (2h) • +$${AD_REVENUE_PER_VIEW.toFixed(3)} ad rev`);
+        showToast('+250 KH/s Hash Boost active for 2 hours!');
+      } else if (activeAdKind === 'refill90') {
+        state.sessionSecondsLeft = Math.min(SESSION_CYCLE_SECONDS * 2, state.sessionSecondsLeft + 5400);
+        addLog('Ad Bonus', `+90m Session Refill • +$${AD_REVENUE_PER_VIEW.toFixed(3)} ad rev`);
+        showToast('Added +90 minutes to your mining session!');
+      }
+
+      activeAdKind = null;
+      saveState();
+      renderUI();
+    }
+
+    /* =====================================================================
+       F. WALLET CONNECTION, DEPOSIT & WITHDRAWAL
+       ===================================================================== */
+    function openWalletModal() {
+      document.getElementById('wallet-modal').classList.remove('hidden');
+    }
+
+    function closeWalletModal() {
+      document.getElementById('wallet-modal').classList.add('hidden');
+    }
+
+    function connectWallet(providerName) {
+      state.wallet = {
+        connected: true,
+        provider: providerName,
+        address: MOCK_ADDRESSES[providerName] || 'UQTurboPoolBotDemoAddress888'
+      };
+      addLog('Wallet', `Connected ${providerName}`);
+      saveState();
+      closeWalletModal();
+      renderUI();
+      showToast(`Connected ${providerName}`);
+    }
+
+    function disconnectWallet() {
+      const prev = state.wallet.provider;
+      state.wallet = { connected: false, provider: '', address: '' };
+      addLog('Wallet', `Disconnected ${prev || 'wallet'}`);
+      saveState();
+      renderUI();
+      showToast('Wallet disconnected');
+    }
+
+    function handleDeposit() {
+      showToast('Deposits require verified on-chain payment confirmation.');
+    }
+
+    function fillMaxWithdraw() {
+      const sym = state.selectedCoin;
+      const avail = state.balances[sym] || 0;
+      document.getElementById('withdraw-amount-input').value = formatCoin(avail, sym);
+    }
+
+    function handleWithdraw() {
+      const sym = state.selectedCoin;
+      const coin = COINS[sym];
+      const avail = state.balances[sym] || 0;
+      const amt = parseFloat(document.getElementById('withdraw-amount-input').value);
+
+      if (!state.wallet.connected) {
+        openWalletModal();
+        showToast('Connect a wallet before withdrawing.');
+        return;
+      }
+      if (isNaN(amt) || amt <= 0 || amt > avail + 1e-12) {
+        showToast(`Invalid or excessive ${sym} amount.`);
+        return;
+      }
+      const usdVal = amt * coin.priceUsd;
+      if (usdVal < MIN_WITHDRAW_USD) {
+        showToast(`Minimum withdrawal is $${MIN_WITHDRAW_USD.toFixed(2)} USD (got $${usdVal.toFixed(2)}).`);
+        return;
+      }
+
+      state.balances[sym] = Math.max(0, avail - amt);
+      document.getElementById('withdraw-amount-input').value = '';
+      addLog('Withdraw', `-${formatCoin(amt, sym)} ${sym} ($${usdVal.toFixed(2)}) → ${state.wallet.provider}`);
+      saveState();
+      renderUI();
+      showToast(`Withdrew ${formatCoin(amt, sym)} ${sym} ($${usdVal.toFixed(2)})!`);
+    }
+
+    /* =====================================================================
+       G. UI RENDERING
+       ===================================================================== */
+    function renderTopBar() {
+      const sym = state.selectedCoin;
+      const coin = COINS[sym];
+      const kh = getTotalActiveKh();
+
+      document.getElementById('top-coin-pill').textContent = `${coin.icon} ${sym}`;
+      document.getElementById('top-hash-pill').textContent = formatHashrate(kh);
+      document.getElementById('top-streak-pill').textContent = `🔥 x${state.claimStreak || 0}`;
+
+      const wBtn = document.getElementById('top-wallet-btn');
+      const wLbl = document.getElementById('top-wallet-label');
+      if (state.wallet.connected) {
+        wBtn.classList.add('connected');
+        wLbl.textContent = state.wallet.provider;
+      } else {
+        wBtn.classList.remove('connected');
+        wLbl.textContent = 'Connect';
+      }
+    }
+
+    function renderMine() {
+      const sym = state.selectedCoin;
+      const coin = COINS[sym];
+      const kh = getTotalActiveKh();
+      const hourlyUsd = getHourlyUsdRate();
+      const dailyUsd = hourlyUsd * 24;
+
+      const hourlyCoin = hourlyUsd / coin.priceUsd;
+      const dailyCoin = dailyUsd / coin.priceUsd;
+
+      const confirmed = state.balances[sym] || 0;
+      const unclaimed = state.pending[sym] || 0;
+      const confirmedUsd = confirmed * coin.priceUsd;
+      const unclaimedUsd = unclaimed * coin.priceUsd;
+
+      const strip = document.getElementById('coin-strip');
+      strip.innerHTML = Object.values(COINS).map(c => {
+        const active = c.symbol === sym ? 'active' : '';
+        const pStr = c.priceUsd >= 100
+          ? `$${c.priceUsd.toLocaleString()}`
+          : `$${c.priceUsd.toFixed(2)}`;
+        return `
+          <button class="coin-tile ${active}" onclick="selectCoin('${c.symbol}')">
+            <div class="coin-tile-top">
+              <span class="coin-tile-sym"><span>${c.icon}</span><span>${c.symbol}</span></span>
+            </div>
+            <div class="coin-tile-price">${pStr}</div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('selected-coin-rate').textContent =
+        `${formatHashrate(kh)} ≈ $${hourlyUsd.toFixed(4)}/hr`;
+      document.getElementById('mine-coin-name').textContent = coin.name;
+      document.getElementById('mine-confirmed-balance').textContent =
+        `${formatCoin(confirmed, sym)} ${sym}`;
+      document.getElementById('mine-confirmed-usd').textContent =
+        `$${confirmedUsd.toFixed(4)}`;
+
+      document.getElementById('turbine-unclaimed').textContent = formatCoin(unclaimed, sym);
+      document.getElementById('turbine-unclaimed-usd').textContent = `+$${unclaimedUsd.toFixed(4)}`;
+
+      const rotor = document.getElementById('turbine-rotor');
+      const pulse = document.getElementById('turbine-pulse');
+      const badge = document.getElementById('session-status-badge');
+      const countdown = document.getElementById('session-countdown');
+
+      const isActive = state.sessionSecondsLeft > 0;
+      rotor.classList.toggle('paused', !isActive);
+      pulse.classList.toggle('paused', !isActive);
+      rotor.classList.toggle('boosted', isActive && (state.surgeMultiplier > 1 || state.adBonusKh > 0));
+
+      if (isActive) {
+        badge.className = 'status-badge status-active';
+        badge.textContent = '● ACTIVE';
+        countdown.style.color = 'var(--mint)';
+      } else {
+        badge.className = 'status-badge status-paused';
+        badge.textContent = '❚❚ PAUSED';
+        countdown.style.color = 'var(--rose)';
+      }
+      countdown.textContent = formatTimer(state.sessionSecondsLeft);
+
+      document.getElementById('proj-hourly-coin').textContent =
+        `${formatCoin(hourlyCoin, sym)} ${sym}/h`;
+      document.getElementById('proj-hourly-usd').textContent =
+        `≈ $${hourlyUsd.toFixed(4)} / hr`;
+      document.getElementById('proj-daily-coin').textContent =
+        `${formatCoin(dailyCoin, sym)} ${sym}/d`;
+      document.getElementById('proj-daily-usd').textContent =
+        `≈ $${dailyUsd.toFixed(3)} / day`;
+    }
+
+    function renderShop() {
+      const q = computeShopQuote();
+      const multRatio = (q.newHourlyUsd / Math.max(0.0001, q.currentHourlyUsd)).toFixed(1);
+
+      document.getElementById('shop-active-hash').textContent =
+        `Active: ${formatHashrate(getTotalActiveKh())}`;
+      document.getElementById('slider-mult-badge').textContent =
+        `${multRatio}x PAYOUT`;
+      document.getElementById('slider-speed-label').textContent =
+        `+${formatHashrate(q.addedKh)}`;
+      document.getElementById('speed-slider').value = khToSliderVal(q.addedKh);
+      syncPresetHighlights(q.addedKh);
+
+      [3, 6, 12].forEach(m => {
+        document.getElementById(`dur-tile-${m}`).classList.toggle('selected', state.durationMonths === m);
+      });
+      ['wallet', 'balance', 'stars'].forEach(p => {
+        document.getElementById(`pay-tile-${p}`).classList.toggle('selected', state.paymentMethod === p);
+      });
+
+      document.getElementById('quote-added-kh').textContent = `+${formatHashrate(q.addedKh)}`;
+      document.getElementById('quote-new-hourly').textContent = `$${q.newHourlyUsd.toFixed(4)} / hr`;
+      document.getElementById('quote-monthly-usd').textContent = `$${q.monthlyPayoutUsd.toFixed(2)} / mo`;
+
+      const priceLabel = state.paymentMethod === 'stars'
+        ? `${q.starsCost} ⭐ ($${q.totalUsd.toFixed(2)})`
+        : `$${q.totalUsd.toFixed(2)}`;
+      document.getElementById('quote-total-price').textContent = priceLabel;
+      document.getElementById('purchase-rig-label').textContent = `Purchase Rig • ${priceLabel}`;
+
+      const rigsWrap = document.getElementById('owned-rigs-list');
+      document.getElementById('owned-rigs-count').textContent =
+        `${state.ownedRigs.length} ${state.ownedRigs.length === 1 ? 'rig' : 'rigs'}`;
+
+      if (!state.ownedRigs.length) {
+        rigsWrap.innerHTML = `<div class="muted">Starter Rig (100 KH/s) active. Slide &amp; purchase above to add custom power.</div>`;
+      } else {
+        rigsWrap.innerHTML = state.ownedRigs.map(r => `
+          <div class="rig-item">
+            <div>
+              <div class="mono" style="font-weight: 800; color: var(--mint);">+${formatHashrate(r.kh)}</div>
+              <div class="muted">${r.id} • ${r.months}M Plan (${r.method})</div>
+            </div>
+            <div class="mono" style="font-weight: 700; color: var(--gold);">$${r.priceUsd.toFixed(2)}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderBonuses() {
+      document.getElementById('ad-revenue-total').textContent = `$${state.adRevenueUsd.toFixed(3)}`;
+      document.getElementById('ad-views-counter').textContent =
+        `${state.completedAdsCount} completed ${state.completedAdsCount === 1 ? 'ad' : 'ads'} (+$${AD_REVENUE_PER_VIEW.toFixed(3)} / ad)`;
+
+      const pill = document.getElementById('active-bonus-pill');
+      const surgeLbl = document.getElementById('surge-timer-label');
+
+      const parts = [];
+      if (state.surgeMultiplier > 1 && state.surgeSecondsLeft > 0) {
+        parts.push(`${state.surgeMultiplier}x (${formatTimer(state.surgeSecondsLeft)})`);
+      }
+      if (state.adBonusKh > 0 && state.adBonusKhSecondsLeft > 0) {
+        parts.push(`+${formatHashrate(state.adBonusKh)} (${formatTimer(state.adBonusKhSecondsLeft)})`);
+      }
+
+      if (parts.length) {
+        pill.textContent = 'BOOSTED';
+        surgeLbl.textContent = parts.join(' • ');
+      } else {
+        pill.textContent = '1.0x Base';
+        surgeLbl.textContent = 'None';
+      }
+    }
+
+    function renderWallet() {
+      const badge = document.getElementById('wallet-conn-badge');
+      const detailBox = document.getElementById('wallet-detail-box');
+      const discBtn = document.getElementById('disconnect-wallet-btn');
+
+      if (state.wallet.connected) {
+        badge.className = 'status-badge status-active';
+        badge.textContent = 'CONNECTED';
+        detailBox.innerHTML = `
+          <div style="font-size: 12.5px; font-weight: 800; color: var(--mint);">${state.wallet.provider}</div>
+          <div class="mono" style="font-size: 10.5px; color: var(--text-secondary); margin-top: 2px; word-break: break-all;">${state.wallet.address}</div>
+        `;
+        discBtn.classList.remove('hidden');
+      } else {
+        badge.className = 'status-badge status-paused';
+        badge.textContent = 'DISCONNECTED';
+        detailBox.innerHTML = `
+          <div style="font-size: 12px; font-weight: 700;">No wallet linked</div>
+          <div class="muted">Select Telegram Wallet, Tonkeeper, MyTonWallet, or MetaMask below.</div>
+        `;
+        discBtn.classList.add('hidden');
+      }
+
+      const sym = state.selectedCoin;
+      const avail = state.balances[sym] || 0;
+      document.getElementById('withdraw-coin-sym').textContent = sym;
+      document.getElementById('withdraw-avail-bal').textContent = `${formatCoin(avail, sym)} ${sym}`;
+
+      const logList = document.getElementById('tx-log-list');
+      document.getElementById('tx-count-badge').textContent = `${state.logs.length} entries`;
+
+      if (!state.logs.length) {
+        logList.innerHTML = `<div class="muted">No transactions recorded yet.</div>`;
+      } else {
+        logList.innerHTML = state.logs.map(item => `
+          <div class="log-row">
+            <div>
+              <div style="font-weight: 800; color: var(--text-primary);">${item.type}</div>
+              <div class="muted">${item.detail}</div>
+            </div>
+            <div class="mono muted">${item.time}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderUI() {
+      renderTopBar();
+      renderMine();
+      renderShop();
+      renderBonuses();
+      renderWallet();
+    }
+
+    /* =====================================================================
+       H. INITIALIZATION & LIVE TICK LOOPS
+       ===================================================================== */
+    window.onload = function () {
+      renderUI();
+
+      // Smooth 250ms reward tick across active mining session
+      setInterval(() => {
+        if (state.sessionSecondsLeft > 0) {
+          const sym = state.selectedCoin;
+          state.pending[sym] = (state.pending[sym] || 0) + getCoinPerSecond(sym) * 0.25;
+          renderMine();
+          renderTopBar();
+        }
+      }, 250);
+
+      // 1-second timer loop for 3h session & temporary ad boosts
+      setInterval(() => {
+        let dirty = false;
+
+        if (state.sessionSecondsLeft > 0) {
+          state.sessionSecondsLeft = Math.max(0, state.sessionSecondsLeft - 1);
+          dirty = true;
+          if (state.sessionSecondsLeft === 0) {
+            showToast('3-hour cycle paused — tap Claim & Reactivate!');
+          }
+        }
+
+        if (state.surgeSecondsLeft > 0) {
+          state.surgeSecondsLeft = Math.max(0, state.surgeSecondsLeft - 1);
+          dirty = true;
+          if (state.surgeSecondsLeft === 0) {
+            state.surgeMultiplier = 1.0;
+            showToast('2x Speed Surge ended.');
+          }
+        }
+
+        if (state.adBonusKhSecondsLeft > 0) {
+          state.adBonusKhSecondsLeft = Math.max(0, state.adBonusKhSecondsLeft - 1);
+          dirty = true;
+          if (state.adBonusKhSecondsLeft === 0) {
+            state.adBonusKh = 0;
+            showToast('Bonus Hash Boost expired.');
+          }
+        }
+
+        if (dirty) {
+          saveState();
+          renderUI();
+        }
+      }, 1000);
+
+      // Periodic persistence save every 5 seconds
+      setInterval(saveState, 5000);
+    };
+  </script>
+</body>
+</html>
