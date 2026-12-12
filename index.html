@@ -1507,7 +1507,7 @@
     /* =====================================================================
        A. CONSTANTS, COIN CATALOG & LOCALSTORAGE PERSISTENCE
        ===================================================================== */
-    const STORAGE_KEY = 'turbopoolbot_neon_v3';
+    const STORAGE_KEY = 'turbopoolbot_neon_v4';
     const BASE_RIG_KH = 100;              // Starter rig = 100 KH/s (~$0.0100 USD/hour)
     const BASE_HOURLY_USD_PER_100KH = 0.01;
     const SESSION_CYCLE_SECONDS = 3 * 3600; // 3 hours
@@ -1861,7 +1861,16 @@
       if (state.paymentMethod === 'wallet') {
         if (!state.wallet.connected) {
           openWalletModal();
-          showToast('Connect a wallet first to pay via Wallet.');
+          showToast('Pirmiausia prijunkite piniginę.');
+          return;
+        }
+        const portUsd = getConfirmedPortfolioUsd();
+        if (q.totalUsd <= 0 || portUsd + 1e-6 < q.totalUsd) {
+          showToast(`Nepakanka lėšų piniginėje ($${portUsd.toFixed(2)} / $${q.totalUsd.toFixed(2)}).`);
+          return;
+        }
+        if (!deductUsdFromBalances(q.totalUsd)) {
+          showToast('Nepavyko nurašyti lėšų iš piniginės.');
           return;
         }
       } else if (state.paymentMethod === 'balance') {
